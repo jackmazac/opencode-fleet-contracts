@@ -69,8 +69,8 @@ describe("fleet context", () => {
       planId: newPlanId(),
       planSlug: "fleet-correlation",
       waveId: "W1-adoption",
-      agentRunId: "run_abc123",
-      correlationId: "corr_foo-bar",
+      agentRunId: newAgentRunId(),
+      correlationId: newCorrelationId(),
       toolCallId: newToolCallId(),
       spineSeq: 3,
       artifactRef: buildArtifactRef({ kind: "status", path: "status/run.json", hash }).ref,
@@ -80,7 +80,7 @@ describe("fleet context", () => {
     });
     if (!decoded.ok) throw new Error(decoded.errors.join("; "));
     expect(String(decoded.value.wave_id)).toBe("W1-adoption");
-    expect(String(decoded.value.agent_run_id)).toBe("run_abc123");
+    expect(String(decoded.value.agent_run_id)).toMatch(/^run_/);
   });
 
   test("ignores unknown fields", () => {

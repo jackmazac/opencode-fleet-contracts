@@ -14,6 +14,8 @@ import {
   parseConcordEventId,
   parseCorrelationId,
   parseFleetRunId,
+  parseLegacyAgentRunId,
+  parseLegacyCorrelationId,
   parseLifecycleObjectId,
   parsePlanId,
   parsePlanSlug,
@@ -59,13 +61,22 @@ describe("ID helpers", () => {
     expect(parsed.value).toBe(id);
   });
 
-  test("accepts legacy run and correlation IDs", () => {
-    const run = parseAgentRunId("run_abc123");
-    const corr = parseCorrelationId("corr_foo-bar");
+  test("accepts legacy run and correlation IDs only through explicit legacy parsers", () => {
+    const run = parseLegacyAgentRunId("run_abc123");
+    const corr = parseLegacyCorrelationId("corr_foo-bar");
     expect(run.ok).toBe(true);
     expect(corr.ok).toBe(true);
     expect(isLegacyId("run", "run_abc123")).toBe(true);
     expect(isLegacyId("corr", "corr_foo-bar")).toBe(true);
+    expect(parseAgentRunId("run_abc123").ok).toBe(false);
+    expect(parseCorrelationId("corr_foo-bar").ok).toBe(false);
+  });
+
+  test("canonical generated ID parsers reject malformed modern-looking IDs with reasons", () => {
+    const parsed = parseCorrelationId("corr_not-ulid!");
+    expect(parsed.ok).toBe(false);
+    if (parsed.ok) throw new Error("expected malformed correlation id to fail");
+    expect(parsed.reason).toContain("canonical ULID");
   });
 
   test("workspace ID is stable for an absolute path", () => {

@@ -54,6 +54,40 @@ describe("health reports", () => {
     expect(validateHealthReport(report).ok).toBe(true);
   });
 
+  test("retains plugin metrics under HealthCheck.detail", () => {
+    const report = makeHealthReport({
+      source: "codemem",
+      started_at: started,
+      finished_at: finished,
+      checks: [
+        {
+          name: "memory_rss",
+          status: "ok",
+          detail: { rssBytes: 42_000_000, queueDepth: 0, droppedBatches: 0 },
+        },
+        {
+          name: "latency_metrics",
+          status: "ok",
+          detail: {
+            operations: { check: { count: 3, p50Ms: 10, p95Ms: 20, maxMs: 30 } },
+            counters: { dropped: 0 },
+          },
+        },
+      ],
+    });
+    const validated = validateHealthReport(report);
+    if (!validated.ok) throw new Error(validated.errors.join("; "));
+    expect(validated.value.checks[0]?.detail).toEqual({
+      rssBytes: 42_000_000,
+      queueDepth: 0,
+      droppedBatches: 0,
+    });
+    expect(validated.value.checks[1]?.detail).toEqual({
+      operations: { check: { count: 3, p50Ms: 10, p95Ms: 20, maxMs: 30 } },
+      counters: { dropped: 0 },
+    });
+  });
+
   test("summarizeChecks aggregates statuses correctly", () => {
     const result = summarizeChecks([
       { name: "a", status: "ok" },

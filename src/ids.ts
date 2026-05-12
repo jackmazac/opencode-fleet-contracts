@@ -50,7 +50,11 @@ export function newAgentRunId(): AgentRunId {
 }
 
 export function parseAgentRunId(value: string): ParseResult<AgentRunId> {
-  return parseGeneratedId<"AgentRunId">("run", value, "agent_run_id");
+  return parseCanonicalGeneratedId<"AgentRunId">("run", value, "agent_run_id");
+}
+
+export function parseLegacyAgentRunId(value: string): ParseResult<AgentRunId> {
+  return parseLegacyGeneratedId<"AgentRunId">("run", value, "agent_run_id");
 }
 
 export function newPlanId(): PlanId {
@@ -58,7 +62,11 @@ export function newPlanId(): PlanId {
 }
 
 export function parsePlanId(value: string): ParseResult<PlanId> {
-  return parseGeneratedId<"PlanId">("pln", value, "plan_id");
+  return parseCanonicalGeneratedId<"PlanId">("pln", value, "plan_id");
+}
+
+export function parseLegacyPlanId(value: string): ParseResult<PlanId> {
+  return parseLegacyGeneratedId<"PlanId">("pln", value, "plan_id");
 }
 
 export function newCorrelationId(): CorrelationId {
@@ -66,7 +74,11 @@ export function newCorrelationId(): CorrelationId {
 }
 
 export function parseCorrelationId(value: string): ParseResult<CorrelationId> {
-  return parseGeneratedId<"CorrelationId">("corr", value, "correlation_id");
+  return parseCanonicalGeneratedId<"CorrelationId">("corr", value, "correlation_id");
+}
+
+export function parseLegacyCorrelationId(value: string): ParseResult<CorrelationId> {
+  return parseLegacyGeneratedId<"CorrelationId">("corr", value, "correlation_id");
 }
 
 export function newToolCallId(): ToolCallId {
@@ -74,7 +86,11 @@ export function newToolCallId(): ToolCallId {
 }
 
 export function parseToolCallId(value: string): ParseResult<ToolCallId> {
-  return parseGeneratedId<"ToolCallId">("tool", value, "tool_call_id");
+  return parseCanonicalGeneratedId<"ToolCallId">("tool", value, "tool_call_id");
+}
+
+export function parseLegacyToolCallId(value: string): ParseResult<ToolCallId> {
+  return parseLegacyGeneratedId<"ToolCallId">("tool", value, "tool_call_id");
 }
 
 export function newFleetRunId(): FleetRunId {
@@ -82,7 +98,11 @@ export function newFleetRunId(): FleetRunId {
 }
 
 export function parseFleetRunId(value: string): ParseResult<FleetRunId> {
-  return parseGeneratedId<"FleetRunId">("fleet", value, "fleet_run_id");
+  return parseCanonicalGeneratedId<"FleetRunId">("fleet", value, "fleet_run_id");
+}
+
+export function parseLegacyFleetRunId(value: string): ParseResult<FleetRunId> {
+  return parseLegacyGeneratedId<"FleetRunId">("fleet", value, "fleet_run_id");
 }
 
 export function newWorkspaceId(worktreeRoot: string): WorkspaceId {
@@ -175,7 +195,7 @@ export function newSpineSeq(value: number): SpineSeq {
   return brand<"SpineSeq">(value);
 }
 
-function parseGeneratedId<Name extends string>(
+function parseCanonicalGeneratedId<Name extends string>(
   prefix: GeneratedPrefix,
   value: string,
   field: string,
@@ -185,5 +205,25 @@ function parseGeneratedId<Name extends string>(
     return { ok: false, reason: `${field} must start with ${expected}` };
   const suffix = value.slice(expected.length);
   if (suffix.length === 0) return { ok: false, reason: `${field} suffix must be nonempty` };
+  if (!isUlidShaped(suffix)) {
+    return { ok: false, reason: `${field} suffix must be a canonical ULID` };
+  }
+  return { ok: true, value: brand<Name>(value) };
+}
+
+function parseLegacyGeneratedId<Name extends string>(
+  prefix: GeneratedPrefix,
+  value: string,
+  field: string,
+): ParseResult<string & { readonly __brand: Name }> {
+  const expected = `${prefix}_`;
+  if (!value.startsWith(expected))
+    return { ok: false, reason: `${field} must start with ${expected}` };
+  if (!isLegacyId(prefix, value)) {
+    return {
+      ok: false,
+      reason: `${field} must be an explicit legacy ${expected}<non-ulid> identifier`,
+    };
+  }
   return { ok: true, value: brand<Name>(value) };
 }
