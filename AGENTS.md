@@ -1,4 +1,4 @@
-# @jackmazac/opencode-fleet-contracts — agent guide
+# @mazac-fox/opencode-fleet-contracts — agent guide
 
 ## Scope
 
@@ -77,7 +77,7 @@ All 12 IDs are defined here. All plugins carry them via `FleetContext`. All tele
 Changes here ripple to every plugin. If you're adding an ID or field:
 
 1. Update this package and its tests first.
-2. Update `@jackmazac/opencode-host-adapter`: re-export the new type from `fleetContracts` and `/contracts`; update `wrapPlugin` if the new field participates in telemetry propagation.
+2. Update `@mazac-fox/opencode-host-adapter`: re-export the new type from `fleetContracts` and `/contracts`; update `wrapPlugin` if the new field participates in telemetry propagation.
 3. Update every plugin that consumes the affected shape. Contract tests in host-adapter catch structural gaps.
 4. Update `opencode-fleet/src/manifest.ts` expected_tools defaults if tool surface changed.
 5. If `opencode.json` shape changed, regenerate: `opencode-fleet generate-opencode-json --force`.

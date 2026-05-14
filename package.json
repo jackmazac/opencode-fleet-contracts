@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@jackmazac/opencode-fleet-contracts",
+  "name": "@mazac-fox/opencode-fleet-contracts",
   "version": "0.1.0",
-  "description": "Canonical ID, telemetry, artifact, and health contracts shared across the OpenCode plugin fleet. Consumed directly by CLIs/daemons; re-exported from @jackmazac/opencode-host-adapter for plugin authors.",
+  "description": "Canonical ID, telemetry, artifact, and health contracts shared across the OpenCode plugin fleet. Consumed directly by CLIs/daemons; re-exported from @mazac-fox/opencode-host-adapter for plugin authors.",
   "type": "module",
   "license": "MIT",
   "private": false,
@@ -19,6 +19,9 @@
     "./artifacts": "./src/artifacts.ts",
     "./health": "./src/health.ts"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "src",
     "!src/**/*.test.ts",
@@ -26,7 +29,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "ulid": "^2.3.0"
+    "ulid": "^3.0.1"
   },
   "devDependencies": {
     "@tsconfig/bun": "latest",
